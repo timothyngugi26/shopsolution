@@ -68,6 +68,14 @@
             background: #193f7c;
         }
 
+        .history-link {
+            background: #6842a6;
+        }
+
+        .history-link:hover {
+            background: #4e3180;
+        }
+
         .summary-card {
             background: white;
             padding: 22px;
@@ -123,6 +131,21 @@
             color: #718096;
             padding: 30px;
         }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 16px;
+            }
+
+            .actions {
+                width: 100%;
+            }
+
+            .action-link {
+                flex: 1 1 100%;
+                text-align: center;
+            }
+        }
     </style>
 </head>
 
@@ -134,6 +157,7 @@
 
         <div>
             <h1>ShopStock Dashboard</h1>
+
             <p class="subtitle">
                 Monitor your products and available stock.
             </p>
@@ -144,6 +168,11 @@
             <a href="{{ url_for('create_sale') }}"
                class="action-link sale-link">
                 + Record Sale
+            </a>
+
+            <a href="{{ url_for('sales_history') }}"
+               class="action-link history-link">
+                Sales History
             </a>
 
             <a href="{{ url_for('register_product') }}"
@@ -166,8 +195,11 @@
     </div>
 
     <div class="summary-card">
+
         <p>Total Registered Products</p>
+
         <h2>{{ total_products }}</h2>
+
     </div>
 
     <div class="table-container">
@@ -175,6 +207,7 @@
         <h2>Current Stock</h2>
 
         <table>
+
             <thead>
                 <tr>
                     <th>Product Code</th>
@@ -212,6 +245,7 @@
                 {% endfor %}
 
             </tbody>
+
         </table>
 
     </div>

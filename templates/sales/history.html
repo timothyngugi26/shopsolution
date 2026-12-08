@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sales History | ShopStock</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-top: 8px;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 6px;
+            background: #176b45;
+            color: white;
+            text-decoration: none;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f2;
+        }
+
+        th {
+            color: #718096;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        .amount {
+            font-weight: bold;
+            color: #16834a;
+            white-space: nowrap;
+        }
+
+        .sale-reference {
+            color: #2457a7;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .sale-reference:hover {
+            text-decoration: underline;
+        }
+
+        .empty {
+            text-align: center;
+            color: #718096;
+            padding: 35px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <div>
+            <h1>Sales History</h1>
+
+            <p class="subtitle">
+                Review the sales transactions recorded in ShopStock.
+            </p>
+        </div>
+
+        <a href="{{ url_for('dashboard') }}"
+           class="back-link">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Sale Reference</th>
+                    <th>Date and Time</th>
+                    <th>Attendant</th>
+                    <th>Payment Method</th>
+                    <th>Total Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for sale in sales %}
+
+                <tr>
+
+                    <td>
+                        <a
+                            class="sale-reference"
+                            href="{{ url_for('sale_detail', sale_id=sale.id) }}"
+                        >
+                            {{ sale.sale_code }}
+                        </a>
+                    </td>
+
+                    <td>
+                        {{ sale.created_at.strftime('%d %b %Y, %I:%M %p') if sale.created_at else '—' }}
+                    </td>
+
+                    <td>{{ sale.attendant_name }}</td>
+
+                    <td>
+                        {{ sale.payment_method|capitalize }}
+                    </td>
+
+                    <td class="amount">
+                        KSh {{ "{:,.2f}".format(sale.total_amount) }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5" class="empty">
+                        No sales have been recorded yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

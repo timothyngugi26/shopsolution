@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sale Receipt | ShopStock</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 6px;
+            background: #176b45;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .print-button {
+            background: #2457a7;
+        }
+
+        .receipt {
+            background: white;
+            padding: 35px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .receipt-header {
+            text-align: center;
+            border-bottom: 1px dashed #cbd5e0;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .receipt-header h1 {
+            margin: 0 0 8px;
+        }
+
+        .receipt-header p {
+            color: #718096;
+            margin: 5px 0;
+        }
+
+        .sale-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 25px;
+        }
+
+        .info-item p {
+            margin: 0 0 5px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .info-item strong {
+            overflow-wrap: anywhere;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #edf0f2;
+            text-align: left;
+        }
+
+        th {
+            font-size: 12px;
+            color: #718096;
+            text-transform: uppercase;
+        }
+
+        .number {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .total-section {
+            border-top: 1px dashed #cbd5e0;
+            padding-top: 18px;
+            text-align: right;
+        }
+
+        .total-section p {
+            color: #718096;
+            margin: 0 0 8px;
+        }
+
+        .total-section h2 {
+            margin: 0;
+            color: #16834a;
+            font-size: 26px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .receipt {
+                padding: 18px;
+            }
+
+            .sale-info {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 9px 5px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                max-width: 100%;
+            }
+
+            .actions {
+                display: none;
+            }
+
+            .receipt {
+                box-shadow: none;
+                border-radius: 0;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="actions">
+
+        <a href="{{ url_for('sales_history') }}"
+           class="button">
+            Back to Sales
+        </a>
+
+        <button onclick="window.print()"
+                class="button print-button">
+            Print Receipt
+        </button>
+
+    </div>
+
+    <div class="receipt">
+
+        <div class="receipt-header">
+
+            <h1>ShopStock</h1>
+
+            <p>Sales Receipt</p>
+
+            <p>Thank you for shopping with us.</p>
+
+        </div>
+
+        <div class="sale-info">
+
+            <div class="info-item">
+                <p>Sale Reference</p>
+                <strong>{{ sale.sale_code }}</strong>
+            </div>
+
+            <div class="info-item">
+                <p>Date and Time</p>
+                <strong>
+                    {{ sale.created_at.strftime('%d %b %Y, %I:%M %p') if sale.created_at else '—' }}
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <p>Attendant</p>
+                <strong>{{ sale.attendant_name }}</strong>
+            </div>
+
+            <div class="info-item">
+                <p>Payment Method</p>
+                <strong>{{ sale.payment_method|capitalize }}</strong>
+            </div>
+
+        </div>
+
+        <h3>Items Purchased</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th class="number">Unit Price</th>
+                    <th class="number">Subtotal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item, batch, product in items %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ product.brand }} {{ product.name }}</strong>
+                        <br>
+                        <small>{{ product.code }}</small>
+                    </td>
+
+                    <td>
+                        {{ item.quantity }} {{ item.unit_name or product.unit }}
+                    </td>
+
+                    <td class="number">
+                        KSh {{ "{:,.2f}".format(item.unit_price) }}
+                    </td>
+
+                    <td class="number">
+                        KSh {{ "{:,.2f}".format(item.subtotal) }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4">
+                        No sale items were found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <div class="total-section">
+
+            <p>Total Amount</p>
+
+            <h2>
+                KSh {{ "{:,.2f}".format(sale.total_amount) }}
+            </h2>
+
+        </div>
+
+        <div class="footer">
+            <p>Thank you for your purchase!</p>
+            <p>{{ sale.sale_code }}</p>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

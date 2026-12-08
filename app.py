@@ -6,7 +6,8 @@ from flask import (
     render_template,
     request,
     redirect,
-    url_for
+    url_for,
+    abort
 )
 
 from sqlalchemy import func
@@ -365,7 +366,72 @@ def create_app():
         )
 
     # --------------------------------
-    # RECORD SALE / POS
+    # STOCK ADJUSTMENTS
+    # --------------------------------
+
+    @app.route("/stock/adjust", methods=["GET", "POST"])
+    def adjust_stock_page():
+
+        from services.stock_service import adjust_stock
+
+        products = Product.query.order_by(
+            Product.brand,
+            Product.name
+        ).all()
+
+        if request.method == "POST":
+
+            product_code = request.form.get(
+                "product_code", ""
+            ).strip().upper()
+
+            quantity = request.form.get(
+                "quantity", ""
+            ).strip()
+
+            direction = request.form.get(
+                "direction", ""
+            ).strip()
+
+            adjustment_type = request.form.get(
+                "adjustment_type", ""
+            ).strip()
+
+            reason = request.form.get(
+                "reason", ""
+            ).strip()
+
+            try:
+
+                result = adjust_stock(
+                    product_code=product_code,
+                    quantity=quantity,
+                    direction=direction,
+                    adjustment_type=adjustment_type,
+                    reason=reason
+                )
+
+                return render_template(
+                    "stock/adjust.html",
+                    products=products,
+                    result=result
+                )
+
+            except Exception as error:
+
+                return render_template(
+                    "stock/adjust.html",
+                    products=products,
+                    error=str(error)
+                )
+
+        return render_template(
+            "stock/adjust.html",
+            products=products
+        )
+
+    # --------------------------------
+    # RECORD SALE / MULTI-PRODUCT POS
     # --------------------------------
 
     @app.route("/sales/create", methods=["GET", "POST"])
@@ -385,17 +451,11 @@ def create_app():
 
         if request.method == "POST":
 
-            product_code = request.form.get(
-                "product_code", ""
-            ).strip().upper()
+            import json
 
-            quantity = request.form.get(
-                "quantity", ""
-            ).strip()
-
-            unit_name = request.form.get(
-                "unit_name", ""
-            ).strip()
+            cart_data = request.form.get(
+                "cart_items", ""
+            )
 
             attendant_name = request.form.get(
                 "attendant_name", ""
@@ -406,22 +466,38 @@ def create_app():
             ).strip()
 
             try:
+
+                if not cart_data:
+                    raise ValueError(
+                        "Your shopping cart is empty."
+                    )
+
+                try:
+                    cart_items = json.loads(cart_data)
+
+                except (json.JSONDecodeError, TypeError):
+                    raise ValueError(
+                        "Invalid shopping cart data. "
+                        "Please add your products again."
+                    )
+
                 result = record_sale(
-                    product_code=product_code,
-                    quantity=quantity,
-                    unit_name=unit_name,
+                    cart_items=cart_items,
                     attendant_name=attendant_name,
                     payment_method=payment_method
                 )
 
-                return render_template(
-                    "sales/create.html",
-                    products=products,
-                    units=units,
-                    result=result
+                return redirect(
+                    url_for(
+                        "sale_detail",
+                        sale_id=Sale.query.filter_by(
+                            sale_code=result["sale_code"]
+                        ).first().id
+                    )
                 )
 
             except Exception as error:
+
                 return render_template(
                     "sales/create.html",
                     products=products,
@@ -433,6 +509,61 @@ def create_app():
             "sales/create.html",
             products=products,
             units=units
+        )
+
+    # --------------------------------
+    # SALES HISTORY
+    # --------------------------------
+
+    @app.route("/sales/history")
+    def sales_history():
+
+        sales = Sale.query.order_by(
+            Sale.created_at.desc(),
+            Sale.id.desc()
+        ).all()
+
+        return render_template(
+            "sales/history.html",
+            sales=sales
+        )
+
+    # --------------------------------
+    # INDIVIDUAL SALE DETAILS / RECEIPT
+    # --------------------------------
+
+    @app.route("/sales/<int:sale_id>")
+    def sale_detail(sale_id):
+
+        sale = db.session.get(Sale, sale_id)
+
+        if not sale:
+            abort(404)
+
+        items = (
+            db.session.query(
+                SaleItem,
+                Batch,
+                Product
+            )
+            .join(
+                Batch,
+                SaleItem.batch_id == Batch.id
+            )
+            .join(
+                Product,
+                Batch.product_id == Product.id
+            )
+            .filter(
+                SaleItem.sale_id == sale.id
+            )
+            .all()
+        )
+
+        return render_template(
+            "sales/detail.html",
+            sale=sale,
+            items=items
         )
 
     return app

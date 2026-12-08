@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Adjust Stock | ShopStock</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 7px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            background: #2457a7;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #193f7c;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2457a7;
+            text-decoration: none;
+        }
+
+        .message {
+            padding: 13px;
+            margin-bottom: 18px;
+            border-radius: 6px;
+            line-height: 1.5;
+        }
+
+        .error {
+            background: #fde8e8;
+            color: #a12626;
+        }
+
+        .success {
+            background: #e6f6ec;
+            color: #176b45;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 18px;
+            background: #f0f7f3;
+            border-radius: 8px;
+        }
+
+        .result p {
+            margin: 10px 0;
+        }
+
+        .result strong {
+            color: #176b45;
+        }
+
+        .new-adjustment {
+            display: inline-block;
+            margin-top: 18px;
+            color: #2457a7;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .help-text {
+            color: #718096;
+            font-size: 13px;
+            margin-top: 7px;
+            line-height: 1.5;
+        }
+
+        .warning {
+            padding: 13px;
+            background: #fff7e6;
+            color: #875b13;
+            border-radius: 6px;
+            margin-top: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{{ url_for('dashboard') }}" class="back-link">
+        &larr; Back to Dashboard
+    </a>
+
+    <div class="card">
+
+        <h1>Stock Adjustment</h1>
+
+        <p class="subtitle">
+            Record stock losses, damaged goods, expired products,
+            or corrections discovered during physical stock counting.
+        </p>
+
+        {% if error %}
+
+            <div class="message error">
+                {{ error }}
+            </div>
+
+        {% endif %}
+
+        {% if result %}
+
+            <div class="message success">
+                Stock adjustment successfully recorded!
+            </div>
+
+            <div class="result">
+
+                <p>
+                    Product:
+                    <strong>{{ result.product }}</strong>
+                </p>
+
+                <p>
+                    Adjustment type:
+                    {{ result.adjustment_type.replace('_', ' ').title() }}
+                </p>
+
+                <p>
+                    Direction:
+                    {{ result.direction.title() }}
+                </p>
+
+                <p>
+                    Quantity adjusted:
+                    {{ result.quantity_adjusted }}
+                    {{ result.base_unit }}
+                </p>
+
+                <p>
+                    Previous stock:
+                    {{ result.previous_stock }}
+                    {{ result.base_unit }}
+                </p>
+
+                <p>
+                    New stock:
+                    <strong>
+                        {{ result.new_stock }}
+                        {{ result.base_unit }}
+                    </strong>
+                </p>
+
+                <p>
+                    Reason:
+                    {{ result.reason }}
+                </p>
+
+            </div>
+
+            <a href="{{ url_for('adjust_stock_page') }}"
+               class="new-adjustment">
+                Record another adjustment
+            </a>
+
+        {% else %}
+
+            <form method="POST">
+
+                <label for="product_code">Product</label>
+
+                <select
+                    name="product_code"
+                    id="product_code"
+                    required
+                >
+
+                    <option value="">Select a product</option>
+
+                    {% for product in products %}
+
+                        <option value="{{ product.code }}">
+                            {{ product.code }} - {{ product.display_name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <label for="direction">Adjustment Direction</label>
+
+                <select
+                    name="direction"
+                    id="direction"
+                    required
+                >
+
+                    <option value="">Select direction</option>
+                    <option value="decrease">Decrease stock</option>
+                    <option value="increase">Increase stock</option>
+
+                </select>
+
+                <p class="help-text">
+                    Decrease means stock has been lost, damaged or
+                    discovered to be less than recorded. Increase means
+                    physical stock is greater than recorded stock.
+                </p>
+
+                <label for="adjustment_type">Adjustment Reason Category</label>
+
+                <select
+                    name="adjustment_type"
+                    id="adjustment_type"
+                    required
+                >
+
+                    <option value="">Select category</option>
+                    <option value="damage">Damaged goods</option>
+                    <option value="expiry">Expired goods</option>
+                    <option value="loss">Lost or missing stock</option>
+                    <option value="stock_count">Physical stock count correction</option>
+                    <option value="other">Other</option>
+
+                </select>
+
+                <label for="quantity">Quantity</label>
+
+                <input
+                    type="number"
+                    name="quantity"
+                    id="quantity"
+                    min="0.001"
+                    step="0.001"
+                    placeholder="Enter quantity"
+                    required
+                >
+
+                <p class="help-text">
+                    Enter the quantity in the product's base unit.
+                    For example, enter 2 for two individual bulbs,
+                    not two cartons.
+                </p>
+
+                <label for="reason">Explanation</label>
+
+                <textarea
+                    name="reason"
+                    id="reason"
+                    placeholder="Explain what happened. Example: One bulb broke while being handled."
+                    required
+                ></textarea>
+
+                <div class="warning">
+                    Please verify the product and quantity before
+                    submitting. A successful adjustment immediately
+                    changes the stock balance.
+                </div>
+
+                <button type="submit">
+                    Record Stock Adjustment
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
