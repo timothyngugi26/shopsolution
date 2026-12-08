@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Receive Stock - ShopStock</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .description {
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5dce3;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 25px;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            background: #176b45;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #105536;
+        }
+
+        .success {
+            background: #e5f7ec;
+            color: #176b45;
+            padding: 15px;
+            border-radius: 6px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .error {
+            background: #fdeaea;
+            color: #b42318;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .example {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f4f6f9;
+            border-radius: 7px;
+            line-height: 1.6;
+            color: #52616b;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #176b45;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Receive Stock</h1>
+
+    <p class="description">
+        Record new stock received from suppliers.
+        The system automatically converts the received quantity
+        into the product's base unit.
+    </p>
+
+    {% if result %}
+        <div class="success">
+            <strong>Stock received successfully!</strong><br>
+
+            Product: {{ result.product }}<br>
+
+            Delivery reference: {{ result.delivery_code }}<br>
+
+            Received: {{ result.quantity_received }}
+            {{ result.unit_name }}<br>
+
+            Added to stock: {{ result.base_quantity }}
+            {{ result.base_unit }}<br>
+
+            Purchase cost: KSh {{ result.total_cost }}<br>
+
+            Supplier: {{ result.supplier }}
+        </div>
+    {% endif %}
+
+    {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+
+        <label for="product_code">Select Product</label>
+
+        <select name="product_code" id="product_code" required>
+            <option value="">Choose a product</option>
+
+            {% for product in products %}
+                <option
+                    value="{{ product.code }}"
+                    data-product-id="{{ product.id }}"
+                >
+                    {{ product.brand }} {{ product.name }}
+                    ({{ product.code }})
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="unit_name">Receiving Unit</label>
+
+        <select name="unit_name" id="unit_name" required>
+            <option value="">Choose a product first</option>
+
+            {% for unit in units %}
+                <option
+                    value="{{ unit.unit_name }}"
+                    data-product-id="{{ unit.product_id }}"
+                    hidden
+                >
+                    {{ unit.unit_name }}
+                    (1 {{ unit.unit_name }} =
+                    {{ unit.conversion_factor }} base units)
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="quantity_received">Quantity Received</label>
+
+        <input
+            type="number"
+            name="quantity_received"
+            id="quantity_received"
+            min="0.001"
+            step="0.001"
+            placeholder="e.g. 2"
+            required
+        >
+
+        <label for="unit_cost">
+            Purchase Cost Per Receiving Unit (KSh)
+        </label>
+
+        <input
+            type="number"
+            name="unit_cost"
+            id="unit_cost"
+            min="0"
+            step="0.01"
+            placeholder="e.g. 1000"
+            required
+        >
+
+        <label for="supplier">Supplier Name</label>
+
+        <input
+            type="text"
+            name="supplier"
+            id="supplier"
+            placeholder="e.g. Nairobi Electrical Suppliers"
+            required
+        >
+
+        <button type="submit">
+            Record Stock Delivery
+        </button>
+
+    </form>
+
+    <div class="example">
+        <strong>Example: Receiving Philips bulbs</strong><br>
+        Product: Philips LED Bulb 9W<br>
+        Receiving unit: Carton<br>
+        Quantity received: 2 cartons<br>
+        Conversion factor: 20 pieces per carton<br>
+        Purchase cost: KSh 1,000 per carton<br>
+        Supplier: Nairobi Electrical Suppliers<br>
+        <hr>
+        Stock added: 40 pieces<br>
+        Total purchase cost: KSh 2,000
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="back">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<script>
+    const productSelect = document.getElementById("product_code");
+    const unitSelect = document.getElementById("unit_name");
+
+    function filterUnits() {
+
+        const selectedOption =
+            productSelect.options[productSelect.selectedIndex];
+
+        const selectedProductId =
+            selectedOption.dataset.productId;
+
+        unitSelect.value = "";
+
+        let availableUnits = 0;
+
+        Array.from(unitSelect.options).forEach(option => {
+
+            if (!option.dataset.productId) {
+                option.hidden = false;
+                return;
+            }
+
+            const matches =
+                option.dataset.productId === selectedProductId;
+
+            option.hidden = !matches;
+
+            if (matches) {
+                availableUnits++;
+            }
+        });
+
+        unitSelect.options[0].text =
+            availableUnits > 0
+                ? "Choose receiving unit"
+                : "No registered units available";
+    }
+
+    productSelect.addEventListener("change", filterUnits);
+</script>
+
+</body>
+</html>

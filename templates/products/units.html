@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Product Units - ShopStock</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .description {
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5dce3;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 25px;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            background: #176b45;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #105536;
+        }
+
+        .success {
+            background: #e5f7ec;
+            color: #176b45;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .error {
+            background: #fdeaea;
+            color: #b42318;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #176b45;
+            text-decoration: none;
+        }
+
+        .example {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f4f6f9;
+            border-radius: 7px;
+            line-height: 1.6;
+            color: #52616b;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Product Units & Pricing</h1>
+
+    <p class="description">
+        Add alternative selling units to your registered products.
+        For example, one carton may contain 20 individual bulbs.
+    </p>
+
+    {% if success %}
+        <p class="success">
+            Product unit registered successfully!
+        </p>
+    {% endif %}
+
+    {% if error %}
+        <p class="error">
+            {{ error }}
+        </p>
+    {% endif %}
+
+    <form method="POST">
+
+        <label for="product_id">Select Product</label>
+
+        <select name="product_id" id="product_id" required>
+            <option value="">Choose a product</option>
+
+            {% for product in products %}
+                <option value="{{ product.id }}">
+                    {{ product.brand }} {{ product.name }}
+                    ({{ product.code }})
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="unit_name">Alternative Unit Name</label>
+
+        <input
+            type="text"
+            name="unit_name"
+            id="unit_name"
+            placeholder="e.g. carton"
+            required
+        >
+
+        <label for="conversion_factor">
+            Conversion Factor
+        </label>
+
+        <input
+            type="number"
+            name="conversion_factor"
+            id="conversion_factor"
+            step="0.001"
+            min="0.001"
+            placeholder="e.g. 20"
+            required
+        >
+
+        <label for="selling_price">
+            Selling Price (KSh)
+        </label>
+
+        <input
+            type="number"
+            name="selling_price"
+            id="selling_price"
+            step="0.01"
+            min="0"
+            placeholder="e.g. 1500"
+            required
+        >
+
+        <button type="submit">
+            Save Product Unit
+        </button>
+
+    </form>
+
+    <div class="example">
+        <strong>Example: Philips LED Bulb 9W</strong><br>
+        Base unit: Piece<br>
+        Alternative unit: Carton<br>
+        Conversion factor: 20<br>
+        Selling price: KSh 1,500
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="back">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

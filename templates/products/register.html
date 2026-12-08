@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Product | ShopStock</title>
+</head>
+
+<body>
+
+    <h1>Register New Product</h1>
+
+    <p>Add a product to your shop inventory.</p>
+
+    {% if success %}
+    <p style="color: green;">
+        Product registered successfully!
+    </p>
+{% endif %}
+
+{% if error %}
+    <p style="color: red;">
+        {{ error }}
+    </p>
+{% endif %}
+
+    <form method="POST" action="/products/register">
+
+        <label for="code">Product Code</label>
+        <input
+            type="text"
+            id="code"
+            name="code"
+            placeholder="Example: BB001"
+            required
+        >
+
+        <label for="brand">Brand</label>
+        <input
+            type="text"
+            id="brand"
+            name="brand"
+            placeholder="Example: Blue Band"
+            required
+        >
+
+        <label for="name">Product Name</label>
+        <input
+            type="text"
+            id="name"
+            name="name"
+            placeholder="Example: Margarine"
+            required
+        >
+
+        <label for="unit">Base Unit</label>
+        <select id="unit" name="unit" required>
+            <option value="">Select a unit</option>
+            <option value="kg">Kilogram (kg)</option>
+            <option value="litre">Litre</option>
+            <option value="piece">Piece</option>
+            <option value="packet">Packet</option>
+            <option value="metre">Metre</option>
+        </select>
+
+        <button type="submit">Register Product</button>
+
+    </form>
+
+</body>
+</html>
