@@ -132,6 +132,56 @@
             padding: 30px;
         }
 
+        /* Floating ShopStock AI button */
+
+        .ai-floating-button {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            z-index: 1000;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+
+            padding: 14px 21px;
+
+            background: linear-gradient(135deg, #2563eb, #172554);
+            color: white;
+
+            text-decoration: none;
+            border-radius: 50px;
+
+            font-size: 14px;
+            font-weight: bold;
+
+            box-shadow: 0 5px 20px rgba(29, 78, 216, 0.3);
+
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .ai-floating-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(29, 78, 216, 0.4);
+            color: white;
+        }
+
+        .ai-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 28px;
+            height: 28px;
+
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+
+            font-size: 19px;
+        }
+
         @media (max-width: 600px) {
             body {
                 padding: 16px;
@@ -144,6 +194,12 @@
             .action-link {
                 flex: 1 1 100%;
                 text-align: center;
+            }
+
+            .ai-floating-button {
+                right: 15px;
+                bottom: 15px;
+                padding: 12px 17px;
             }
         }
     </style>
@@ -251,6 +307,18 @@
     </div>
 
 </div>
+
+<!-- Floating ShopStock AI shortcut -->
+
+<a href="{{ url_for('ai_assistant_page') }}"
+   class="ai-floating-button"
+   title="Open ShopStock AI">
+
+    <span class="ai-icon">✦</span>
+
+    <span>Ask ShopStock AI</span>
+
+</a>
 
 </body>
 </html>

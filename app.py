@@ -7,7 +7,8 @@ from flask import (
     request,
     redirect,
     url_for,
-    abort
+    abort,
+    jsonify
 )
 
 from sqlalchemy import func
@@ -86,6 +87,81 @@ def create_app():
             inventory=inventory,
             total_products=total_products
         )
+
+    # --------------------------------
+    # SHOPSTOCK AI PAGE
+    # --------------------------------
+
+    @app.route("/ai-assistant")
+    def ai_assistant_page():
+
+        return render_template(
+            "ai/assistant.html"
+        )
+
+    # --------------------------------
+    # SHOPSTOCK AI QUESTION ENDPOINT
+    # --------------------------------
+
+    @app.route("/ai-assistant/ask", methods=["POST"])
+    def ai_assistant_ask():
+
+        data = request.get_json(silent=True) or {}
+
+        question = data.get("question", "")
+
+        if not isinstance(question, str) or not question.strip():
+
+            return jsonify({
+                "success": False,
+                "error": "Please enter a question."
+            }), 400
+
+        question = question.strip()
+
+        if len(question) > 2000:
+
+            return jsonify({
+                "success": False,
+                "error": "Your question is too long. "
+                         "Please keep it below 2,000 characters."
+            }), 400
+
+        try:
+
+            from ai.assistant import ask_shopstock_ai
+
+            result = ask_shopstock_ai(question)
+
+            return jsonify({
+                "success": True,
+                "answer": result["answer"],
+                "model": result["model"],
+                "reporting_period": result["reporting_period"],
+                "reporting_timezone": result["reporting_timezone"],
+                "reports_used": result["reports_used"]
+            })
+
+        except ValueError as error:
+
+            return jsonify({
+                "success": False,
+                "error": str(error)
+            }), 400
+
+        except Exception:
+
+            app.logger.exception(
+                "ShopStock AI request failed."
+            )
+
+            return jsonify({
+                "success": False,
+                "error": (
+                    "ShopStock AI could not process your question. "
+                    "Please try again."
+                )
+            }), 500
 
     # --------------------------------
     # PRODUCT REGISTRATION
@@ -336,6 +412,7 @@ def create_app():
             ).strip()
 
             try:
+
                 result = receive_stock(
                     product_code=product_code,
                     quantity_received=quantity_received,
@@ -352,6 +429,7 @@ def create_app():
                 )
 
             except Exception as error:
+
                 return render_template(
                     "stock/receive.html",
                     products=products,

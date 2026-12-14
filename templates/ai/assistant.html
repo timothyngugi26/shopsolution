@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ShopStock AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .navbar {
+            background: #172554;
+            color: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .navbar h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            margin-left: 18px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .intro {
+            margin-bottom: 25px;
+        }
+
+        .intro h1 {
+            margin-bottom: 8px;
+            color: #172554;
+        }
+
+        .intro p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #dcfce7;
+            color: #166534;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #16a34a;
+            border-radius: 50%;
+        }
+
+        .chat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .chat-card h3 {
+            margin-top: 0;
+            color: #172554;
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin: 18px 0;
+        }
+
+        .example {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #dbeafe;
+            border-radius: 7px;
+            padding: 9px 12px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .example:hover {
+            background: #dbeafe;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 115px;
+            padding: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 15px;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 13px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        button {
+            border: none;
+            background: #1d4ed8;
+            color: white;
+            padding: 12px 22px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .response-card {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 22px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .response-card h3 {
+            margin-top: 0;
+            color: #172554;
+        }
+
+        .answer {
+            white-space: pre-wrap;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .metadata {
+            border-top: 1px solid #e2e8f0;
+            margin-top: 20px;
+            padding-top: 13px;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .error {
+            display: none;
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 13px;
+            border-radius: 7px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .loading {
+            display: none;
+            color: #1d4ed8;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .notice {
+            margin-top: 20px;
+            padding: 13px;
+            background: #eff6ff;
+            color: #1e40af;
+            border-radius: 7px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 16px 5%;
+            }
+
+            .navbar a {
+                margin-left: 0;
+                margin-right: 12px;
+            }
+
+            .container {
+                margin-top: 22px;
+                padding: 0 13px;
+            }
+
+            .chat-card,
+            .response-card {
+                padding: 18px;
+            }
+
+            .actions button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>ShopStock AI</h2>
+
+        <div>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('sales_history') }}">Sales History</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <section class="intro">
+            <span class="status">
+                <span class="status-dot"></span>
+                AI Assistant
+            </span>
+
+            <h1>Your Shop Business Analyst</h1>
+
+            <p>
+                Ask questions about your shop's stock, sales, deliveries,
+                damages and business activity. ShopStock AI analyses your
+                actual business records and explains them in simple language.
+            </p>
+        </section>
+
+        <section class="chat-card">
+
+            <h3>What would you like to know?</h3>
+
+            <p style="color:#64748b;font-size:13px;">
+                Select an example or type your own business question.
+            </p>
+
+            <div class="examples">
+                <button type="button" class="example"
+                    data-question="Show me my current stock.">
+                    Current stock
+                </button>
+
+                <button type="button" class="example"
+                    data-question="Summarize all business activity for this week.">
+                    Weekly activity
+                </button>
+
+                <button type="button" class="example"
+                    data-question="Show me all sales made today.">
+                    Today's sales
+                </button>
+
+                <button type="button" class="example"
+                    data-question="Show me all stock damages and adjustments.">
+                    Stock damages
+                </button>
+
+                <button type="button" class="example"
+                    data-question="Reconcile my stock for last week.">
+                    Stock reconciliation
+                </button>
+
+                <button type="button" class="example"
+                    data-question="Summarize my deliveries and quantities received.">
+                    Deliveries
+                </button>
+            </div>
+
+            <form id="questionForm">
+
+                <textarea
+                    id="question"
+                    maxlength="2000"
+                    placeholder="Example: How much stock do I currently have, and what sales have I made this week?"
+                    required
+                ></textarea>
+
+                <div class="actions">
+
+                    <span class="hint">
+                        ShopStock AI uses recorded business data.
+                    </span>
+
+                    <button type="submit" id="askButton">
+                        Ask ShopStock AI
+                    </button>
+
+                </div>
+
+            </form>
+
+            <div class="loading" id="loading">
+                Analysing your business records. Please wait...
+            </div>
+
+            <div class="error" id="error"></div>
+
+        </section>
+
+        <section class="response-card" id="responseCard">
+
+            <h3>ShopStock AI Analysis</h3>
+
+            <div class="answer" id="answer"></div>
+
+            <div class="metadata" id="metadata"></div>
+
+        </section>
+
+        <div class="notice">
+            <strong>Important:</strong>
+            ShopStock AI is currently a read-only business assistant.
+            It can analyse and explain your records, but it cannot change
+            stock quantities, record sales or modify your database.
+        </div>
+
+    </main>
+
+    <script>
+        const form = document.getElementById("questionForm");
+        const questionInput = document.getElementById("question");
+        const askButton = document.getElementById("askButton");
+
+        const loading = document.getElementById("loading");
+        const errorBox = document.getElementById("error");
+
+        const responseCard = document.getElementById("responseCard");
+        const answerBox = document.getElementById("answer");
+        const metadataBox = document.getElementById("metadata");
+
+        document.querySelectorAll(".example").forEach(button => {
+            button.addEventListener("click", () => {
+                questionInput.value = button.dataset.question;
+                questionInput.focus();
+            });
+        });
+
+        form.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            const question = questionInput.value.trim();
+
+            if (!question) {
+                showError("Please enter a business question.");
+                return;
+            }
+
+            askButton.disabled = true;
+            askButton.textContent = "Analysing...";
+
+            loading.style.display = "block";
+            errorBox.style.display = "none";
+            responseCard.style.display = "none";
+
+            try {
+
+                const response = await fetch(
+                    "{{ url_for('ai_assistant_ask') }}",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            question: question
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.error || "Something went wrong."
+                    );
+                }
+
+                // textContent safely displays the AI response as text.
+                answerBox.textContent = result.answer;
+
+                metadataBox.textContent =
+                    "Reporting period: " + result.reporting_period +
+                    " | Timezone: " + result.reporting_timezone +
+                    " | Reports used: " + result.reports_used.join(", ") +
+                    " | Model: " + result.model;
+
+                responseCard.style.display = "block";
+
+            } catch (error) {
+
+                showError(error.message);
+
+            } finally {
+
+                loading.style.display = "none";
+                askButton.disabled = false;
+                askButton.textContent = "Ask ShopStock AI";
+
+            }
+
+        });
+
+        function showError(message) {
+            errorBox.textContent = message;
+            errorBox.style.display = "block";
+        }
+    </script>
+
+</body>
+</html>
